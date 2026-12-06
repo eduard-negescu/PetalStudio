@@ -85,10 +85,10 @@ Imaginea finală este Alpine, rulează ca utilizator non-root și include două 
 cp env.prod.example env.prod
 # editează env.prod: BASE_URL, DATABASE_URL, parole, SESSION_SECRET
 # pentru http local: BASE_URL=http://localhost:8080 și COOKIE_SECURE=false
-docker compose --env-file env.prod -f docker-compose.prod.yml up -d --build
+docker compose --env-file env.prod -f docker-compose.prod.yml -f docker-compose.local.yml up -d --build
 ```
 
-Aplicația ascultă pe `http://localhost:8080` (sau `APP_PORT`). Oprire: `make prod-down`.
+`docker-compose.local.yml` publică portul doar pentru testul local (`http://localhost:8080` sau `APP_PORT`). Pe Coolify folosești **doar** `docker-compose.prod.yml`; acolo nu se publică niciun port de host, iar proxy-ul Coolify ajunge la container pe `8080` prin rețeaua compose. Oprire locală: `make prod-down`.
 
 ### Coolify
 
@@ -101,7 +101,7 @@ Aplicația ascultă pe `http://localhost:8080` (sau `APP_PORT`). Oprire: `make p
    - `DATABASE_URL=postgres://USER:PAROLA@db:5432/petalstudio?sslmode=disable` (aceeași parolă, URL-encoded dacă are caractere speciale)
    - `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_ADMIN_NAME`
    - opțional: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
-4. Setează domeniul pe serviciul `app`, portul **8080**, cu HTTPS.
+4. Setează domeniul pe serviciul `app`, portul **8080**, cu HTTPS. Nu adăuga mapare publică de port; Coolify proxează către container prin rețeaua compose.
 5. Primul deploy creează adminul și catalogul demo. După primul boot poți seta `SEED_ON_START=false` ca să nu mai ruleze seed-ul.
 6. Actualizează callback-urile externe:
    - GitHub OAuth: `https://domeniul-tau/auth/github/callback`

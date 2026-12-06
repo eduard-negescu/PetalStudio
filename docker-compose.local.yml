@@ -1,0 +1,6 @@
+# Doar pentru test local. Coolify NU folosește acest fișier.
+# Publică portul aplicației ca să poți deschide stack-ul de producție în browser.
+services:
+  app:
+    ports:
+      - "${APP_PORT:-8080}:8080"

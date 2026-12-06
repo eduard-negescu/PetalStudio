@@ -50,10 +50,10 @@ clean:
 	rm -rf bin
 
 # Producție / Coolify. Necesită env.prod (vezi env.prod.example).
-PROD_COMPOSE := docker compose --env-file env.prod -f docker-compose.prod.yml
+PROD_COMPOSE := docker compose --env-file env.prod -f docker-compose.prod.yml -f docker-compose.local.yml
 
 prod-build:
-	docker compose --env-file env.prod -f docker-compose.prod.yml build
+	docker compose --env-file env.prod -f docker-compose.prod.yml -f docker-compose.local.yml build
 
 prod-up:
 	$(PROD_COMPOSE) up -d --build
