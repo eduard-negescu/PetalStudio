@@ -1,0 +1,125 @@
+package views
+
+import (
+	"fmt"
+
+	"petalstudio/internal/models"
+)
+
+templ CheckoutPage(d PageData, data CheckoutData) {
+	@Layout(d) {
+		<main id="main" class="page wrap">
+			<div class="sheet-meta">
+				<span class="inst">Atelierul PetalStudio · Checkout · Livrare, etichete și bilet</span>
+				<span class="meta-tag">Stripe Checkout · mod test</span>
+			</div>
+			<div class="page-head">
+				<h1>Livrare, etichete și bilet</h1>
+				<p>Stabilim ziua, confirmăm etichetele fiecărui buchet, scriem biletul, apoi plata se face securizat prin Stripe.</p>
+			</div>
+
+			<div class="notice" style="margin-bottom:22px">
+				<span class="stamp">Etichete</span>
+				<span>Etichetele fiecărui buchet se editează în coș. Aici scrii biletul general pentru destinatar.</span>
+			</div>
+
+			if data.Error != "" {
+				<div class="notice" role="alert" style="margin-bottom:22px">
+					<span class="stamp out">Eroare</span>
+					<span>{ data.Error }</span>
+				</div>
+			}
+
+			<div class="checkout-grid">
+				<form class="panel form" method="post" action="/checkout">
+					<input type="hidden" name="_csrf" value={ d.CSRF }/>
+
+					<fieldset class="fieldset">
+						<legend class="legend">Destinatar</legend>
+						<div class="form-grid">
+							<div class="field">
+								<label for="recipient">Nume destinatar *</label>
+								<input id="recipient" type="text" name="recipient_name" value={ data.Form.RecipientName } required autocomplete="name"/>
+							</div>
+							<div class="field">
+								<label for="phone">Telefon destinatar *</label>
+								<input id="phone" type="tel" name="recipient_phone" value={ data.Form.RecipientPhone } required autocomplete="tel" inputmode="tel"/>
+							</div>
+						</div>
+					</fieldset>
+
+					<fieldset class="fieldset">
+						<legend class="legend">Livrare</legend>
+						<div class="field">
+							<label for="address">Adresă livrare *</label>
+							<input id="address" type="text" name="delivery_address" value={ data.Form.DeliveryAddress } placeholder="Stradă, număr, bloc, apartament" required autocomplete="street-address"/>
+						</div>
+						<div class="form-grid" style="margin-top:var(--s-md)">
+							<div class="field">
+								<label for="city">Oraș *</label>
+								<input id="city" type="text" name="delivery_city" value={ data.Form.DeliveryCity } required autocomplete="address-level2"/>
+							</div>
+							<div class="field">
+								<label for="date">Data livrării *</label>
+								<input id="date" type="date" name="delivery_date" value={ data.Form.DeliveryDate } min={ data.MinDate } required/>
+								<span class="hint">Cel puțin mâine; pregătim buchetele în dimineața livrării.</span>
+							</div>
+						</div>
+					</fieldset>
+
+					<fieldset class="fieldset">
+						<legend class="legend">Bilet pentru destinatar</legend>
+						<div class="field">
+							<label for="card">Mesaj pe bilet</label>
+							<textarea id="card" name="card_message" maxlength="500" placeholder="Câteva cuvinte pentru destinatar…">{ data.Form.CardMessage }</textarea>
+							<span class="hint">Se tipărește pe hârtie de bumbac și se așază lângă buchet.</span>
+						</div>
+						<div class="field" style="margin-top:var(--s-md)">
+							<label for="notes">Observații pentru atelier</label>
+							<textarea id="notes" name="notes" maxlength="500" placeholder="Preferințe de culoare, interval orar…">{ data.Form.Notes }</textarea>
+						</div>
+					</fieldset>
+
+					<div>
+						<button class="btn wide" type="submit" disabled?={ data.Cart.IsEmpty() }>
+							Trimite comanda spre plată
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+						</button>
+						<p class="pay-note">
+							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"></path><rect x="5" y="11" width="14" height="9"></rect></svg>
+							Plată securizată Stripe · nu stocăm date de card
+						</p>
+					</div>
+				</form>
+
+				<aside class="panel sticky-summary" aria-label="Sumar comandă">
+					<div class="panel-head">
+						<h2 class="panel-title">Coletul tău</h2>
+						<span class="tag-label">{ fmt.Sprintf("%d buchete", data.Cart.Count()) }</span>
+					</div>
+					if data.Cart.IsEmpty() {
+						<p class="muted">Coșul este gol.</p>
+						<a class="btn ghost" href="/catalog">Vezi catalogul</a>
+					} else {
+						<ul class="checkout-items">
+							for _, it := range data.Cart.Items {
+								<li>
+									<span>
+										{ it.Product.Name } <span class="muted">× { fmt.Sprint(it.Quantity) }</span>
+										if it.Label != "" {
+											<span class="etalon-inline">{ it.Label }</span>
+										}
+									</span>
+									<span class="n">{ models.FormatRON(it.SubtotalBani()) }</span>
+								</li>
+							}
+						</ul>
+						<div class="summary-row" style="border-bottom:0"><span class="k">Livrare</span><span class="v">stabilită la checkout</span></div>
+						<div class="summary-total"><span class="t">Total</span><span class="v">{ models.FormatRON(data.Cart.SubtotalBani()) }</span></div>
+						<p class="summary-note">Prețurile includ TVA. Livrare în București, cu etichetă kraft și bilet tipărit incluse.</p>
+					}
+				</aside>
+			</div>
+		</main>
+	}
+}

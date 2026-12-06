@@ -1,0 +1,91 @@
+package views
+
+import "fmt"
+
+templ ProductPage(d PageData, data ProductData) {
+	@Layout(d) {
+		<main id="main" class="sheet wrap">
+			<div class="sheet-meta">
+				<span class="inst">Atelierul PetalStudio · Buchet de sezon</span>
+				<span class="meta-tag">Etichetă personalizabilă</span>
+			</div>
+			<div class="hero-grid">
+				<figure class="hero-frame">
+					<div class="hero-photo">
+						if data.Product.ImageURL != "" {
+							<img src={ data.Product.ImageURL } alt={ data.Product.Name } loading="eager"/>
+						} else {
+							<div class="ph-placeholder">PetalStudio</div>
+						}
+					</div>
+					<span class="hero-tag" aria-hidden="true">
+						<span class="tag-kicker">Etichetă · legat manual</span>
+						<span class="tag-name">{ data.Product.Name }</span>
+						<span class="tag-price">{ data.Product.PriceRON() }</span>
+						if data.Product.Category.Name != "" {
+							<span class="tag-note">{ data.Product.Category.Name }</span>
+						}
+					</span>
+				</figure>
+				<div class="hero-record">
+					<h1 class="hero-title">{ data.Product.Name }</h1>
+					if data.Product.Category.Name != "" {
+						<p class="hero-sub">{ data.Product.Category.Name } · buchet legat manual</p>
+					}
+					<p class="hero-copy">{ data.Product.Description }</p>
+					<dl class="facts">
+						<div class="fact"><dt>Atelier</dt><dd>PetalStudio, București</dd></div>
+						if data.Product.Category.Name != "" {
+							<div class="fact"><dt>Ocazie</dt><dd><em>{ data.Product.Category.Name }</em></dd></div>
+						}
+						<div class="fact"><dt>Disponibil</dt><dd>{ fmt.Sprintf("%d buchete", data.Product.Stock) }</dd></div>
+						<div class="fact"><dt>Etichetă</dt><dd>Carton kraft, text personalizat</dd></div>
+					</dl>
+					if data.Product.Stock > 0 {
+						<form class="buy-form" method="post" action="/cos/adauga" hx-post="/cos/adauga" hx-target="#cart-count" hx-swap="outerHTML">
+							<input type="hidden" name="_csrf" value={ d.CSRF }/>
+							<input type="hidden" name="product_id" value={ fmt.Sprint(data.Product.ID) }/>
+							<div class="field label-field">
+								<label for="label">Etichetă personalizată (opțional)</label>
+								<input id="label" type="text" name="label" maxlength="60" placeholder="ex. Pentru Ana, cu drag"/>
+								<span class="hint">Text scurt, tipărit pe eticheta kraft legată de buchet. Poți modifica și în coș.</span>
+							</div>
+							<div class="buy-row">
+								<span class="price">{ data.Product.PriceRON() } <small>/ buchet</small></span>
+								<label class="sr-only" for="qty">Cantitate</label>
+								<input id="qty" class="qty-input" type="number" name="quantity" value="1" min="1" max={ fmt.Sprint(data.Product.Stock) } inputmode="numeric"/>
+								<button class="btn" type="submit">Adaugă în coș
+									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+								</button>
+							</div>
+						</form>
+					} else {
+						<div class="buy-row"><span class="stamp out">epuizat</span></div>
+					}
+					<div class="detail-note">
+						<span class="stamp">Etichetă</span>
+						<span>Scrii un nume sau câteva cuvinte, noi le tipărim pe carton kraft și le legăm de tulpină.</span>
+					</div>
+					<a class="back-link" href="/catalog">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+						Înapoi la buchete
+					</a>
+				</div>
+			</div>
+
+			if len(data.Related) > 0 {
+				<section class="bouquets-band" aria-labelledby="related-title" style="padding-bottom:0">
+					<div class="bouquets-head">
+						<h2 id="related-title">Alte buchete potrivite</h2>
+						<p>Compuse din aceeași recoltă, pentru același moment.</p>
+					</div>
+					<div class="bouquet-grid">
+						for _, p := range data.Related {
+							@ProductCard(d, p)
+						}
+					</div>
+				</section>
+			}
+		</main>
+	}
+}

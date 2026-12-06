@@ -1,0 +1,94 @@
+package views
+
+templ AuthAside() {
+	<aside class="auth-aside" aria-label="Despre contul PetalStudio">
+		<p class="big">Un cont,<br/>un buchet mai aproape.</p>
+		<p>Cu un cont ții la un loc comenzile, urmărești coletul live și păstrezi etichetele și biletele scrise la fiecare ocazie.</p>
+		<ul>
+			<li><span>I</span><span><b>Istoric comenzi</b> — fiecare comandă, cu data și starea ei.</span></li>
+			<li><span>II</span><span><b>Urmărire live</b> — de la seră până la ușă.</span></li>
+			<li><span>III</span><span><b>Etichete și bilete</b> — scrise o dată, păstrate la un loc.</span></li>
+		</ul>
+	</aside>
+}
+
+templ LoginPage(d PageData, data AuthData) {
+	@Layout(d) {
+		<main id="main" class="page wrap">
+			<div class="auth-layout">
+				@AuthAside()
+				<div class="auth-card">
+					<h1>Intră în cont</h1>
+					<p class="sub">Pentru a finaliza comanda ai nevoie de un cont.</p>
+					if data.Error != "" {
+						<div class="notice" role="alert" style="margin-bottom:16px">
+							<span class="stamp out">Eroare</span>
+							<span>{ data.Error }</span>
+						</div>
+					}
+					<form class="form" method="post" action="/cont/login">
+						<input type="hidden" name="_csrf" value={ d.CSRF }/>
+						<input type="hidden" name="next" value={ data.Next }/>
+						<div class="field">
+							<label for="email">Email</label>
+							<input id="email" type="email" name="email" value={ data.Email } required autocomplete="email"/>
+						</div>
+						<div class="field">
+							<label for="password">Parolă</label>
+							<input id="password" type="password" name="password" required autocomplete="current-password"/>
+						</div>
+						<button class="btn wide" type="submit">Intră în cont</button>
+					</form>
+					if data.OAuthEnabled {
+						<div class="divider">sau</div>
+						<a class="btn ghost oauth-btn" href="/auth/github">Continuă cu GitHub</a>
+					}
+					<p class="auth-alt">Nu ai cont? <a href={ "/cont/register?next=" + data.Next }><b>Creează unul</b></a></p>
+				</div>
+			</div>
+		</main>
+	}
+}
+
+templ RegisterPage(d PageData, data AuthData) {
+	@Layout(d) {
+		<main id="main" class="page wrap">
+			<div class="auth-layout">
+				@AuthAside()
+				<div class="auth-card">
+					<h1>Creează un cont</h1>
+					<p class="sub">Câteva date, apoi alegi buchetul.</p>
+					if data.Error != "" {
+						<div class="notice" role="alert" style="margin-bottom:16px">
+							<span class="stamp out">Eroare</span>
+							<span>{ data.Error }</span>
+						</div>
+					}
+					<form class="form" method="post" action="/cont/register">
+						<input type="hidden" name="_csrf" value={ d.CSRF }/>
+						<input type="hidden" name="next" value={ data.Next }/>
+						<div class="field">
+							<label for="name">Nume complet</label>
+							<input id="name" type="text" name="full_name" value={ data.FullName } required autocomplete="name"/>
+						</div>
+						<div class="field">
+							<label for="email">Email</label>
+							<input id="email" type="email" name="email" value={ data.Email } required autocomplete="email"/>
+						</div>
+						<div class="field">
+							<label for="password">Parolă</label>
+							<input id="password" type="password" name="password" required minlength="8" autocomplete="new-password"/>
+							<span class="hint">Minimum 8 caractere.</span>
+						</div>
+						<button class="btn wide" type="submit">Creează contul</button>
+					</form>
+					if data.OAuthEnabled {
+						<div class="divider">sau</div>
+						<a class="btn ghost oauth-btn" href="/auth/github">Continuă cu GitHub</a>
+					}
+					<p class="auth-alt">Ai deja cont? <a href={ "/cont/login?next=" + data.Next }><b>Intră în cont</b></a></p>
+				</div>
+			</div>
+		</main>
+	}
+}

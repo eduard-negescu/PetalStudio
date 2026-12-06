@@ -1,0 +1,70 @@
+# ── Environment & secrets ──────────────────────────────────────────
+.env
+.env.*
+!.env.example
+env.prod
+env.production
+
+# ── Build output ───────────────────────────────────────────────────
+bin/
+dist/
+build/
+*.exe
+*.exe~
+*.test
+*.out
+*.prof
+coverage.out
+coverage.html
+
+# ── Logs, temp & caches ────────────────────────────────────────────
+*.log
+tmp/
+.cache/
+.tmp/
+
+# ── OS & editors ───────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# ── Node (dacă apare tooling JS) ───────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ── AI assistants, prompts & generated review artifacts ────────────
+# (tooling local; documentația proiectului rămâne versionată:
+#  README.md, PLAN.md, PRODUCT.md, DESIGN.md)
+.claude/
+.opencode/
+.impeccable/
+.agents/
+.codex/
+.cursor/
+.windsurf/
+.continue/
+.aider/
+.aider*
+.zed/
+.copilot/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+COPILOT.md
+.cursorrules
+.windsurfrules
+.clinerules
+.aider.conf.yml
+.mcp.json
+opencode.json
+opencode.jsonc
+
+# ── Screenshot / test tooling ──────────────────────────────────────
+playwright-report/
+test-results/
+blob-report/

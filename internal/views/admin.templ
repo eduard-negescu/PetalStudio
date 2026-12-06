@@ -1,0 +1,450 @@
+package views
+
+import (
+	"fmt"
+
+	"petalstudio/internal/models"
+)
+
+templ AdminNav(active string) {
+	<nav class="admin-nav" aria-label="Administrare">
+		<a href="/admin" class={ ActiveClass(active == "dashboard") }>Dashboard</a>
+		<a href="/admin/produse" class={ ActiveClass(active == "products") }>Buchete</a>
+		<a href="/admin/categorii" class={ ActiveClass(active == "categories") }>Ocazii</a>
+		<a href="/admin/comenzi" class={ ActiveClass(active == "orders") }>Comenzi</a>
+	</nav>
+}
+
+templ AdminDashboardPage(d PageData, data AdminDashboardData) {
+	@Layout(d) {
+		<main id="main" class="admin wrap">
+			@AdminNav("dashboard")
+			<div class="admin-main">
+				<div class="admin-head">
+					<h1>Dashboard</h1>
+					<span class="tag-label">Atelier · actualizat live</span>
+				</div>
+				<div class="stats">
+					<div class="stat"><div class="k">Comenzi</div><div class="v">{ fmt.Sprint(data.Stats.Orders) }</div></div>
+					<div class="stat"><div class="k">În așteptare</div><div class="v">{ fmt.Sprint(data.Stats.Pending) }</div></div>
+					<div class="stat"><div class="k">Buchete</div><div class="v">{ fmt.Sprint(data.Stats.Products) }</div></div>
+					<div class="stat"><div class="k">Încasat</div><div class="v money">{ models.FormatRON(data.Stats.Revenue) }</div></div>
+				</div>
+
+				<div class="admin-split">
+					<section aria-labelledby="recent-title">
+						<div class="panel-head">
+							<h2 class="panel-title" id="recent-title">Comenzi recente</h2>
+							<a class="tag-label" href="/admin/comenzi">Toate comenzile →</a>
+						</div>
+						if len(data.RecentOrders) == 0 {
+							<p class="muted">Nicio comandă încă. Comenzile noi apar aici, în timp real, împreună cu notificarea lor.</p>
+						} else {
+							<div class="table-wrap">
+								<table class="dtable">
+									<thead><tr><th>Comandă</th><th class="col-client">Client</th><th>Total</th><th>Status</th></tr></thead>
+									<tbody>
+										for _, o := range data.RecentOrders {
+											<tr>
+												<td class="num"><a href={ "/admin/comenzi/" + o.OrderNumber }>{ o.OrderNumber }</a></td>
+												<td class="col-client">{ o.RecipientName }</td>
+												<td class="num">{ o.TotalRON() }</td>
+												<td>@StatusBadge(o.Status)</td>
+											</tr>
+										}
+									</tbody>
+								</table>
+							</div>
+						}
+					</section>
+					<section aria-labelledby="notif-title">
+						<div class="panel-head">
+							<h2 class="panel-title" id="notif-title">Notificări live</h2>
+							<p class="live-note" style="margin:0"><span class="live-dot" aria-hidden="true"></span> live</p>
+						</div>
+						<div id="admin-live">
+							if len(data.Notifications) == 0 {
+								<p class="muted">Nicio notificare. Comenzile noi și plățile confirmate apar aici automat.</p>
+							} else {
+								<ul class="notif">
+									for _, n := range data.Notifications {
+										<li class={ ClassIf(!n.IsRead, "unread") }>
+											<div>{ n.Message }</div>
+											<div class="when">{ DateTimeRO(n.CreatedAt) }</div>
+										</li>
+									}
+								</ul>
+							}
+						</div>
+					</section>
+				</div>
+			</div>
+		</main>
+		<script src="/static/admin.js" defer></script>
+	}
+}
+
+templ AdminProductsPage(d PageData, data AdminProductsData) {
+	@Layout(d) {
+		<main id="main" class="admin wrap">
+			@AdminNav("products")
+			<div class="admin-main">
+				<div class="admin-head">
+					<h1>Buchete</h1>
+					<a class="btn" href="/admin/produse/nou">Buchet nou</a>
+				</div>
+				<div class="table-wrap">
+					<table class="dtable responsive">
+						<thead><tr><th>ID</th><th>Nume</th><th>Ocazie</th><th>Preț</th><th>Stoc</th><th>Activ</th><th></th></tr></thead>
+						<tbody>
+							for _, p := range data.Products {
+								<tr>
+									<td class="num hide-mobile" data-label="ID">{ fmt.Sprintf("%04d", p.ID) }</td>
+									<td class="cell-title" data-label="Nume"><a href={ "/produs/" + p.Slug }>{ p.Name }</a></td>
+									<td data-label="Ocazie">{ p.Category.Name }</td>
+									<td class="num" data-label="Preț">{ p.PriceRON() }</td>
+									<td class="num" data-label="Stoc">{ fmt.Sprint(p.Stock) }</td>
+									<td data-label="Activ">{ BoolRO(p.IsActive) }</td>
+									<td class="row-actions-cell" data-label="">
+										<div class="row-actions">
+											<a class="btn ghost small" href={ "/admin/produse/" + fmt.Sprint(p.ID) }>Editează</a>
+											<form class="inline-form" method="post" action={ "/admin/produse/" + fmt.Sprint(p.ID) + "/sterge" } onsubmit="return confirm('Ștergi buchetul?')">
+												<input type="hidden" name="_csrf" value={ d.CSRF }/>
+												<button class="btn danger small" type="submit">Șterge</button>
+											</form>
+										</div>
+									</td>
+								</tr>
+							}
+							if len(data.Products) == 0 {
+								<tr><td colspan="7" class="muted">Niciun buchet încă. Adaugă primul buchet.</td></tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</main>
+	}
+}
+
+templ AdminProductFormPage(d PageData, data AdminProductFormData) {
+	@Layout(d) {
+		<main id="main" class="admin wrap">
+			@AdminNav("products")
+			<div class="admin-main">
+				<div class="admin-head">
+					if data.Action == "edit" {
+						<h1>Editează buchetul</h1>
+					} else {
+						<h1>Buchet nou</h1>
+					}
+					<a class="tag-label" href="/admin/produse">← Toate buchetele</a>
+				</div>
+				if data.Error != "" {
+					<div class="notice" role="alert" style="margin-bottom:18px">
+						<span class="stamp out">Eroare</span>
+						<span>{ data.Error }</span>
+					</div>
+				}
+				{{ p := data.Product }}
+				<form class="panel form admin-form" method="post" action={ data.ActionURL }>
+					<input type="hidden" name="_csrf" value={ d.CSRF }/>
+					<fieldset class="fieldset">
+						<legend class="legend">Detaliile buchetului</legend>
+						<div class="form-grid">
+							<div class="field">
+								<label for="name">Nume *</label>
+								<input id="name" type="text" name="name" value={ p.Name } required/>
+							</div>
+							<div class="field">
+								<label for="slug">Slug</label>
+								<input id="slug" type="text" name="slug" value={ p.Slug } placeholder="generat automat dacă e gol"/>
+							</div>
+						</div>
+						<div class="field" style="margin-top:var(--s-md)">
+							<label for="desc">Descriere</label>
+							<textarea id="desc" name="description" rows="4">{ p.Description }</textarea>
+						</div>
+					</fieldset>
+					<fieldset class="fieldset">
+						<legend class="legend">Preț, stoc și imagine</legend>
+						<div class="form-grid">
+							<div class="field">
+								<label for="price">Preț (lei) *</label>
+								<input id="price" type="text" inputmode="decimal" name="price" value={ PriceInput(p.PriceBani) } required/>
+								<span class="hint">Ex.: 189,00</span>
+							</div>
+							<div class="field">
+								<label for="stock">Stoc *</label>
+								<input id="stock" type="number" min="0" name="stock" value={ fmt.Sprint(p.Stock) } required/>
+							</div>
+						</div>
+						<div class="form-grid" style="margin-top:var(--s-md)">
+							<div class="field">
+								<label for="cat">Ocazie</label>
+								<select id="cat" name="category_id">
+									<option value="0">— fără ocazie —</option>
+									for _, c := range data.Categories {
+										<option value={ fmt.Sprint(c.ID) } selected?={ c.ID == p.CategoryID }>{ c.Name }</option>
+									}
+								</select>
+							</div>
+							<div class="field">
+								<label for="img">URL imagine</label>
+								<input id="img" type="text" name="image_url" value={ p.ImageURL } placeholder="https://…"/>
+							</div>
+						</div>
+					</fieldset>
+					<fieldset class="fieldset">
+						<legend class="legend">Publicare</legend>
+						<div class="check">
+							<input id="active" type="checkbox" name="is_active" value="1" checked?={ p.IsActive }/>
+							<label for="active">Activ în catalog</label>
+						</div>
+					</fieldset>
+					<div class="actions">
+						<button class="btn" type="submit">Salvează</button>
+						<a class="btn ghost" href="/admin/produse">Renunță</a>
+					</div>
+				</form>
+			</div>
+		</main>
+	}
+}
+
+templ AdminCategoriesPage(d PageData, data AdminCategoriesData) {
+	@Layout(d) {
+		<main id="main" class="admin wrap">
+			@AdminNav("categories")
+			<div class="admin-main">
+				<div class="admin-head">
+					<h1>Ocazii</h1>
+					<a class="btn" href="/admin/categorii/nou">Ocazie nouă</a>
+				</div>
+				<div class="table-wrap">
+					<table class="dtable responsive">
+						<thead><tr><th>ID</th><th>Nume</th><th>Slug</th><th>Buchete</th><th></th></tr></thead>
+						<tbody>
+							for _, c := range data.Categories {
+								<tr>
+									<td class="num hide-mobile" data-label="ID">{ fmt.Sprintf("%04d", c.ID) }</td>
+									<td class="cell-title" data-label="Nume">{ c.Name }</td>
+									<td class="num" data-label="Slug">{ c.Slug }</td>
+									<td class="num" data-label="Buchete">{ fmt.Sprint(c.Count) }</td>
+									<td class="row-actions-cell" data-label="">
+										<div class="row-actions">
+											<a class="btn ghost small" href={ "/admin/categorii/" + fmt.Sprint(c.ID) }>Editează</a>
+											<form class="inline-form" method="post" action={ "/admin/categorii/" + fmt.Sprint(c.ID) + "/sterge" } onsubmit="return confirm('Ștergi ocazia?')">
+												<input type="hidden" name="_csrf" value={ d.CSRF }/>
+												<button class="btn danger small" type="submit">Șterge</button>
+											</form>
+										</div>
+									</td>
+								</tr>
+							}
+							if len(data.Categories) == 0 {
+								<tr><td colspan="5" class="muted">Nicio ocazie încă.</td></tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</main>
+	}
+}
+
+templ AdminCategoryFormPage(d PageData, data AdminCategoryFormData) {
+	@Layout(d) {
+		<main id="main" class="admin wrap">
+			@AdminNav("categories")
+			<div class="admin-main">
+				<div class="admin-head">
+					if data.Action == "edit" {
+						<h1>Editează ocazia</h1>
+					} else {
+						<h1>Ocazie nouă</h1>
+					}
+					<a class="tag-label" href="/admin/categorii">← Toate ocaziile</a>
+				</div>
+				if data.Error != "" {
+					<div class="notice" role="alert" style="margin-bottom:18px">
+						<span class="stamp out">Eroare</span>
+						<span>{ data.Error }</span>
+					</div>
+				}
+				{{ c := data.Category }}
+				<form class="panel form admin-form" method="post" action={ data.ActionURL }>
+					<input type="hidden" name="_csrf" value={ d.CSRF }/>
+					<fieldset class="fieldset">
+						<legend class="legend">Detaliile ocaziei</legend>
+						<div class="field">
+							<label for="name">Nume *</label>
+							<input id="name" type="text" name="name" value={ c.Name } required/>
+						</div>
+						<div class="field" style="margin-top:var(--s-md)">
+							<label for="slug">Slug</label>
+							<input id="slug" type="text" name="slug" value={ c.Slug } placeholder="generat automat dacă e gol"/>
+						</div>
+						<div class="field" style="margin-top:var(--s-md)">
+							<label for="desc">Descriere</label>
+							<textarea id="desc" name="description" rows="3">{ c.Description }</textarea>
+						</div>
+					</fieldset>
+					<div class="actions">
+						<button class="btn" type="submit">Salvează</button>
+						<a class="btn ghost" href="/admin/categorii">Renunță</a>
+					</div>
+				</form>
+			</div>
+		</main>
+	}
+}
+
+templ AdminOrdersPage(d PageData, data AdminOrdersData) {
+	@Layout(d) {
+		<main id="main" class="admin wrap">
+			@AdminNav("orders")
+			<div class="admin-main">
+				<div class="admin-head">
+					<h1>Comenzi</h1>
+					<span class="tag-label">{ fmt.Sprintf("%d comenzi", len(data.Orders)) }</span>
+				</div>
+				<nav class="segmented" aria-label="Filtru status">
+					<a href="/admin/comenzi" class={ ActiveClass(data.Selected == "") }>Toate</a>
+					for _, s := range models.OrderStatuses {
+						<a href={ "/admin/comenzi?status=" + string(s) } class={ ActiveClass(string(s) == data.Selected) }>{ models.OrderStatusLabel(s) }</a>
+					}
+				</nav>
+				<div class="table-wrap">
+					<table class="dtable responsive">
+						<thead><tr><th>Comandă</th><th>Data</th><th>Client</th><th>Total</th><th>Status</th><th>Plată</th><th></th></tr></thead>
+						<tbody>
+							for _, o := range data.Orders {
+								<tr>
+									<td class="num cell-title" data-label="Comandă"><a href={ "/admin/comenzi/" + o.OrderNumber }>{ o.OrderNumber }</a></td>
+									<td class="num" data-label="Data">{ DateRO(o.CreatedAt) }</td>
+									<td data-label="Client">{ o.RecipientName }</td>
+									<td class="num" data-label="Total">{ o.TotalRON() }</td>
+									<td data-label="Status">@StatusBadge(o.Status)</td>
+									<td data-label="Plată">@PaymentBadge(o.PaymentStatus)</td>
+									<td class="row-actions-cell" data-label=""><a class="btn ghost small" href={ "/admin/comenzi/" + o.OrderNumber }>Deschide</a></td>
+								</tr>
+							}
+							if len(data.Orders) == 0 {
+								<tr><td colspan="7" class="muted">Nicio comandă pentru filtrul ales.</td></tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</main>
+	}
+}
+
+templ AdminOrderPage(d PageData, data AdminOrderData) {
+	@Layout(d) {
+		<main id="main" class="admin wrap">
+			@AdminNav("orders")
+			<div class="admin-main">
+				<div class="admin-head">
+					<div>
+						<h1>{ data.Order.OrderNumber }</h1>
+						<span class="tag-label">{ DateTimeRO(data.Order.CreatedAt) }</span>
+					</div>
+					<div class="actions">
+						@StatusBadge(data.Order.Status)
+						@PaymentBadge(data.Order.PaymentStatus)
+					</div>
+				</div>
+				if data.Error != "" {
+					<div class="notice" role="alert" style="margin-bottom:18px">
+						<span class="stamp out">Eroare</span>
+						<span>{ data.Error }</span>
+					</div>
+				}
+				<div class="order-grid">
+					<div class="panel">
+						<div class="panel-head">
+							<h2 class="panel-title">Detalii livrare</h2>
+							<a class="tag-label" href={ "/comanda/" + data.Order.OrderNumber }>Vezi ca client →</a>
+						</div>
+						<dl class="facts" style="margin-top:0">
+							<div class="fact"><dt>Client</dt><dd>{ data.Order.User.FullName } · { data.Order.User.Email }</dd></div>
+							<div class="fact"><dt>Destinatar</dt><dd>{ data.Order.RecipientName } · { data.Order.RecipientPhone }</dd></div>
+							<div class="fact"><dt>Adresă</dt><dd>{ data.Order.DeliveryAddress }, { data.Order.DeliveryCity }</dd></div>
+							<div class="fact"><dt>Livrare</dt><dd>{ DateRO(data.Order.DeliveryDate) }</dd></div>
+							if data.Order.CardMessage != "" {
+								<div class="fact"><dt>Bilet</dt><dd><em>„{ data.Order.CardMessage }”</em></dd></div>
+							}
+							if data.Order.Notes != "" {
+								<div class="fact"><dt>Observații</dt><dd>{ data.Order.Notes }</dd></div>
+							}
+						</dl>
+						<div class="panel-head" style="margin-top:var(--s-md)">
+							<h2 class="panel-title">Buchete</h2>
+						</div>
+						<ul class="checkout-items">
+							for _, it := range data.Order.Items {
+								<li>
+									<span>
+										{ it.ProductNameSnapshot } <span class="muted mono">× { fmt.Sprint(it.Quantity) }</span>
+										if it.LabelSnapshot != "" {
+											<span class="etalon-inline">{ it.LabelSnapshot }</span>
+										}
+									</span>
+									<span class="n">{ models.FormatRON(it.SubtotalBani()) }</span>
+								</li>
+							}
+						</ul>
+						<div class="summary-total"><span class="t">Total</span><span class="v">{ data.Order.TotalRON() }</span></div>
+					</div>
+					<div class="panel">
+						<div class="panel-head">
+							<h2 class="panel-title">Actualizează statusul</h2>
+							<p class="live-note" style="margin:0"><span class="live-dot" aria-hidden="true"></span> live</p>
+						</div>
+						<p class="summary-note">Clientul vede schimbarea în timp real pe pagina comenzii.</p>
+						<div class="form" style="gap:10px">
+							{{ moved := false }}
+							for _, s := range models.OrderStatuses {
+								if data.Order.CanTransitionTo(s) {
+									{{ moved = true }}
+									<form method="post" action={ "/admin/comenzi/" + data.Order.OrderNumber + "/status" }>
+										<input type="hidden" name="_csrf" value={ d.CSRF }/>
+										<input type="hidden" name="status" value={ string(s) }/>
+										<button class="btn ghost wide" type="submit">→ { models.OrderStatusLabel(s) }</button>
+									</form>
+								}
+							}
+							if !moved {
+								<span class="stamp quiet">Comandă închisă</span>
+							}
+						</div>
+						<p class="summary-note" style="margin-top:16px">Tranzițiile urmează fluxul comenzii: în așteptare → confirmată → în pregătire → expediată → livrată.</p>
+						<div id="order-live" data-order-id={ fmt.Sprint(data.Order.ID) } data-order-number={ data.Order.OrderNumber }></div>
+					</div>
+				</div>
+			</div>
+		</main>
+		<script src="/static/order.js" defer></script>
+	}
+}
+
+templ ErrorPage(d PageData, data ErrorData) {
+	@Layout(d) {
+		<main id="main" class="page wrap">
+			<div class="sheet-meta">
+				<span class="inst">Atelierul PetalStudio · Eroare</span>
+				<span class="meta-tag">{ fmt.Sprintf("Cod %d", data.Code) }</span>
+			</div>
+			<div class="empty">
+				<h2>{ data.Message }</h2>
+				<p>Pagina căutată nu există în atelier. Poți reveni la buchete sau la pagina principală.</p>
+				<div class="actions">
+					<a class="btn" href="/">Pagina principală</a>
+					<a class="btn ghost" href="/catalog">Catalog</a>
+				</div>
+			</div>
+		</main>
+	}
+}

@@ -1,0 +1,199 @@
+package views
+
+import (
+	"fmt"
+
+	"petalstudio/internal/models"
+)
+
+templ OrderDetail(d PageData, o *models.Order) {
+	<div class="order-grid">
+		<div class="panel">
+			<div class="panel-head">
+				<h2 class="panel-title">Coletul</h2>
+				<span class="tag-label">{ fmt.Sprintf("%d buchete", len(o.Items)) }</span>
+			</div>
+			<ul class="checkout-items">
+				for _, it := range o.Items {
+					<li>
+						<span>
+							<a href={ "/produs/" + it.ProductSlugSnapshot }>{ it.ProductNameSnapshot }</a>
+							<span class="muted mono"> × { fmt.Sprint(it.Quantity) }</span>
+							if it.LabelSnapshot != "" {
+								<span class="etalon-inline">{ it.LabelSnapshot }</span>
+							}
+						</span>
+						<span class="n">{ models.FormatRON(it.SubtotalBani()) }</span>
+					</li>
+				}
+			</ul>
+			<div class="summary-total"><span class="t">Total</span><span class="v">{ o.TotalRON() }</span></div>
+			<dl class="facts" style="margin-top:0">
+				<div class="fact"><dt>Destinatar</dt><dd>{ o.RecipientName } · { o.RecipientPhone }</dd></div>
+				<div class="fact"><dt>Adresă</dt><dd>{ o.DeliveryAddress }, { o.DeliveryCity }</dd></div>
+				<div class="fact"><dt>Livrare</dt><dd>{ DateRO(o.DeliveryDate) }</dd></div>
+				if o.CardMessage != "" {
+					<div class="fact"><dt>Bilet</dt><dd><em>„{ o.CardMessage }”</em></dd></div>
+				}
+				if o.Notes != "" {
+					<div class="fact"><dt>Observații</dt><dd>{ o.Notes }</dd></div>
+				}
+			</dl>
+		</div>
+		<div class="panel">
+			<div class="panel-head">
+				<h2 class="panel-title">Starea comenzii</h2>
+				<span class="tag-label">{ o.OrderNumber }</span>
+			</div>
+			<p class="live-note"><span class="live-dot" aria-hidden="true"></span> Actualizări live din atelier</p>
+			<div class="actions" style="margin-bottom:18px">
+				@StatusBadge(o.Status)
+				@PaymentBadge(o.PaymentStatus)
+			</div>
+			@OrderTrack(o)
+			<div id="order-live" data-order-id={ fmt.Sprint(o.ID) } data-order-number={ o.OrderNumber }></div>
+		</div>
+	</div>
+}
+
+templ OrderSuccessPage(d PageData, data OrderData) {
+	@Layout(d) {
+		<main id="main" class="page wrap">
+			<div class="sheet-meta">
+				<span class="inst">Atelierul PetalStudio · Comandă înregistrată</span>
+				<span class="meta-tag">{ data.Order.OrderNumber }</span>
+			</div>
+			<div class="page-head">
+				<h1>Mulțumim, { data.Order.User.FullName }</h1>
+				<p>Am primit comanda împreună cu etichetele. Starea se actualizează în timp real pe această pagină.</p>
+			</div>
+			<div class="order-banner">
+				<div>
+					<span class="num">{ data.Order.OrderNumber } · { DateTimeRO(data.Order.CreatedAt) }</span>
+					<h2 class="headline">Comanda a fost înregistrată</h2>
+				</div>
+				<div class="actions">
+					@StatusBadge(data.Order.Status)
+					@PaymentBadge(data.Order.PaymentStatus)
+				</div>
+			</div>
+			if data.Order.PaymentStatus != models.PaymentPaid {
+				<div class="notice" style="margin-bottom:22px">
+					<span class="stamp out">Plată</span>
+					<span>Plata nu a fost încă confirmată. Dacă ai finalizat plata, confirmarea poate dura câteva secunde.</span>
+				</div>
+			}
+			@OrderDetail(d, data.Order)
+			<div class="actions" style="margin-top:24px">
+				<a class="btn" href="/cont/comenzi">Comenzile mele</a>
+				<a class="btn ghost" href="/catalog">Continuă cumpărăturile</a>
+			</div>
+		</main>
+		<script src="/static/order.js" defer></script>
+	}
+}
+
+templ OrderPage(d PageData, data OrderData) {
+	@Layout(d) {
+		<main id="main" class="page wrap">
+			<div class="sheet-meta">
+				<span class="inst">Atelierul PetalStudio · Urmărire comandă</span>
+				<span class="meta-tag">{ data.Order.OrderNumber }</span>
+			</div>
+			<div class="page-head">
+				<h1>{ data.Order.OrderNumber }</h1>
+				<p>Starea se actualizează live, direct din atelier.</p>
+			</div>
+			@OrderDetail(d, data.Order)
+			<div class="actions" style="margin-top:24px">
+				<a class="btn ghost" href="/cont/comenzi">
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg>
+					Toate comenzile
+				</a>
+			</div>
+		</main>
+		<script src="/static/order.js" defer></script>
+	}
+}
+
+templ AccountPage(d PageData, data AccountData) {
+	@Layout(d) {
+		<main id="main" class="page wrap">
+			<div class="sheet-meta">
+				<span class="inst">Atelierul PetalStudio · Cont · Client</span>
+				<span class="meta-tag">{ d.User.Email }</span>
+			</div>
+			<div class="page-head">
+				<h1>Bună, { d.User.FullName }</h1>
+				<p>Comenzile tale, cu etichetele fiecărui buchet și starea coletului.</p>
+			</div>
+			<div class="profile-bar">
+				<span class="who">Autentificat ca <b>{ d.User.FullName }</b> · { d.User.Email }</span>
+				<div class="actions">
+					<a class="btn ghost small" href="/cont/comenzi">Comenzile mele</a>
+					<a class="btn ghost small" href="/catalog">Catalog</a>
+					<form class="inline-form" method="post" action="/cont/logout">
+						<input type="hidden" name="_csrf" value={ d.CSRF }/>
+						<button class="btn-link" type="submit">Ieși din cont</button>
+					</form>
+				</div>
+			</div>
+			<h2 style="font-family:'Source Serif 4',serif;font-size:1.3rem;margin:0 0 14px">Ultimele comenzi</h2>
+			if len(data.Orders) == 0 {
+				<div class="empty">
+					<h2>Nicio comandă încă</h2>
+					<p>Primul buchet te așteaptă în catalog. Alege o ocazie și noi ne ocupăm de restul.</p>
+					<div class="actions"><a class="btn" href="/catalog">Vezi catalogul</a></div>
+				</div>
+			} else {
+				@OrdersTable(d, data.Orders)
+			}
+		</main>
+	}
+}
+
+templ OrdersPage(d PageData, data AccountData) {
+	@Layout(d) {
+		<main id="main" class="page wrap">
+			<div class="sheet-meta">
+				<span class="inst">Atelierul PetalStudio · Cont · Istoric comenzi</span>
+				<span class="meta-tag">{ fmt.Sprintf("%d comenzi", len(data.Orders)) }</span>
+			</div>
+			<div class="page-head">
+				<h1>Comenzile mele</h1>
+				<p>Toate coletele tale, cu starea lor curentă.</p>
+			</div>
+			if len(data.Orders) == 0 {
+				<div class="empty">
+					<h2>Nicio comandă încă</h2>
+					<p>Primul buchet te așteaptă în catalog. Alege o ocazie și noi ne ocupăm de restul.</p>
+					<div class="actions"><a class="btn" href="/catalog">Vezi catalogul</a></div>
+				</div>
+			} else {
+				@OrdersTable(d, data.Orders)
+			}
+		</main>
+	}
+}
+
+templ OrdersTable(d PageData, orders []models.Order) {
+	<div class="table-wrap">
+		<table class="dtable responsive">
+			<thead>
+				<tr><th>Comandă</th><th>Data</th><th>Total</th><th>Status</th><th>Plată</th><th></th></tr>
+			</thead>
+			<tbody>
+				for _, o := range orders {
+					<tr>
+						<td class="num cell-title" data-label="Comandă"><a href={ "/comanda/" + o.OrderNumber }>{ o.OrderNumber }</a></td>
+						<td class="num" data-label="Data">{ DateRO(o.CreatedAt) }</td>
+						<td class="num" data-label="Total">{ o.TotalRON() }</td>
+						<td data-label="Status">@StatusBadge(o.Status)</td>
+						<td data-label="Plată">@PaymentBadge(o.PaymentStatus)</td>
+						<td class="row-actions-cell" data-label=""><a class="btn ghost small" href={ "/comanda/" + o.OrderNumber }>Detalii</a></td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	</div>
+}

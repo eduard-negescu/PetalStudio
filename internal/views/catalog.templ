@@ -1,0 +1,86 @@
+package views
+
+import "fmt"
+
+templ CatalogPage(d PageData, data CatalogData) {
+	@Layout(d) {
+		<main id="main" class="page wrap">
+			<div class="sheet-meta">
+				<span class="inst">Atelierul PetalStudio · Catalog · Buchete de sezon</span>
+				<span class="meta-tag">{ fmt.Sprintf("%02d buchete", len(data.Products)) }</span>
+			</div>
+			<div class="page-head">
+				<h1>Buchete de sezon</h1>
+				<p>Alege după ocazie, buget și anotimp. Fiecare buchet e legat manual în atelier.</p>
+			</div>
+
+			<nav class="filter-rail" aria-label="Ocazii">
+				<a class={ "rail-link " + ActiveClass(data.Selected == "") } href="/catalog">Toate</a>
+				for _, c := range data.Categories {
+					<a class={ "rail-link " + ActiveClass(c.Slug == data.Selected) } href={ "/catalog?cat=" + c.Slug }>{ c.Name }</a>
+				}
+			</nav>
+
+			<form class="filters" method="get" action="/catalog" aria-label="Filtrează buchetele">
+				<input type="hidden" name="cat" value={ data.Selected }/>
+				<div class="field grow">
+					<label for="f-q">Caută</label>
+					<input id="f-q" type="search" name="q" value={ data.Search } placeholder="nume, floare, ocazie…"/>
+				</div>
+				<div class="field">
+					<label for="f-min">Preț min (lei)</label>
+					<input id="f-min" type="number" name="min" min="0" step="1" value={ data.Min } inputmode="numeric"/>
+				</div>
+				<div class="field">
+					<label for="f-max">Preț max (lei)</label>
+					<input id="f-max" type="number" name="max" min="0" step="1" value={ data.Max } inputmode="numeric"/>
+				</div>
+				<div class="field">
+					<label for="f-sort">Sortează</label>
+					<select id="f-sort" name="sort">
+						<option value="" selected?={ data.Sort == "" }>Cele mai noi</option>
+						<option value="price_asc" selected?={ data.Sort == "price_asc" }>Preț crescător</option>
+						<option value="price_desc" selected?={ data.Sort == "price_desc" }>Preț descrescător</option>
+						<option value="name" selected?={ data.Sort == "name" }>Nume A–Z</option>
+					</select>
+				</div>
+				<div class="actions">
+					<button class="btn" type="submit">Filtrează</button>
+					<a class="btn ghost" href="/catalog">Resetează</a>
+				</div>
+			</form>
+
+			<h2 class="sr-only">Rezultate</h2>
+			<div class="result-bar">
+				<span class="tag-label">
+					{ fmt.Sprintf("%d buchete", len(data.Products)) }
+					if data.Selected != "" {
+						<span> · { CategoryName(data.Categories, data.Selected) }</span>
+					}
+					if data.Search != "" {
+						<span> · „{ data.Search }”</span>
+					}
+				</span>
+				if data.Min != "" || data.Max != "" {
+					<span class="tag-label">Preț { data.Min }–{ data.Max } lei</span>
+				}
+			</div>
+
+			if len(data.Products) == 0 {
+				<div class="empty">
+					<h2>Niciun buchet găsit</h2>
+					<p>Nu am găsit un buchet pentru filtrele alese. Încearcă o altă ocazie sau resetează filtrele.</p>
+					<div class="actions">
+						<a class="btn" href="/catalog">Toate buchetele</a>
+					</div>
+				</div>
+			} else {
+				<div class="bouquet-grid">
+					for _, p := range data.Products {
+						@ProductCard(d, p)
+					}
+				</div>
+			}
+		</main>
+	}
+}

@@ -1,0 +1,144 @@
+package views
+
+import (
+	"fmt"
+
+	"petalstudio/internal/models"
+)
+
+// FirstProduct returns the first product or nil.
+func FirstProduct(list []models.Product) *models.Product {
+	if len(list) == 0 {
+		return nil
+	}
+	return &list[0]
+}
+
+templ HomePage(d PageData, data HomeData) {
+	@Layout(d) {
+		<main id="main">
+			{{ hero := FirstProduct(data.Featured) }}
+			<section class="sheet wrap" aria-labelledby="bouquet-title">
+				<div class="sheet-meta">
+					<span class="inst">Atelierul PetalStudio · Buchete de sezon · MMXXVI</span>
+					<span class="meta-tag">Buchetul zilei</span>
+				</div>
+				<div class="hero-grid">
+					<figure class="hero-frame">
+						<div class="hero-photo">
+							if hero != nil && hero.ImageURL != "" {
+								<img src={ hero.ImageURL } alt={ hero.Name } loading="eager"/>
+							} else {
+								<div class="ph-placeholder">PetalStudio</div>
+							}
+						</div>
+						if hero != nil {
+							<span class="hero-tag" aria-hidden="true">
+								<span class="tag-kicker">Etichetă · legat manual</span>
+								<span class="tag-name">{ hero.Name }</span>
+								<span class="tag-price">{ hero.PriceRON() }</span>
+								<span class="tag-note">disponibil azi</span>
+							</span>
+						}
+					</figure>
+					<div class="hero-record">
+						if hero != nil {
+							<h1 class="hero-title" id="bouquet-title">{ hero.Name }</h1>
+							<p class="hero-sub">{ hero.Category.Name } · buchet legat manual</p>
+							<p class="hero-copy">{ hero.Description }</p>
+							<dl class="facts">
+								<div class="fact"><dt>Atelier</dt><dd>PetalStudio, București</dd></div>
+								<div class="fact"><dt>Ocazie</dt><dd><em>{ hero.Category.Name }</em></dd></div>
+								<div class="fact"><dt>Livrare</dt><dd>A doua zi, în București</dd></div>
+								<div class="fact"><dt>Etichetă</dt><dd>Personalizabilă, pe carton kraft</dd></div>
+							</dl>
+							<div class="buy-row">
+								<span class="price">{ hero.PriceRON() } <small>/ buchet</small></span>
+								<form method="post" action="/cos/adauga" hx-post="/cos/adauga" hx-target="#cart-count" hx-swap="outerHTML">
+									<input type="hidden" name="_csrf" value={ d.CSRF }/>
+									<input type="hidden" name="product_id" value={ fmt.Sprint(hero.ID) }/>
+									<input type="hidden" name="quantity" value="1"/>
+									<button class="btn" type="submit" disabled?={ hero.Stock <= 0 }>
+										Adaugă în coș
+										<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+									</button>
+								</form>
+							</div>
+							<a class="back-link" href={ "/produs/" + hero.Slug }>Personalizează eticheta
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+							</a>
+						} else {
+							<h1 class="hero-title" id="bouquet-title">PetalStudio</h1>
+							<p class="hero-sub">florărie · atelier</p>
+							<p class="hero-copy">Buchete de sezon legate manual, cu etichetă personalizată și livrare la ușă. Catalogul se pregătește.</p>
+							<div class="buy-row"><a class="btn" href="/catalog">Vezi buchetele</a></div>
+						}
+					</div>
+				</div>
+			</section>
+
+			<section class="occasions-band" id="ocazii" aria-labelledby="occasions-title">
+				<div class="wrap">
+					<div class="occasions-head">
+						<h2 id="occasions-title">Alege după ocazie</h2>
+						<p>Aniversări, nunți, mulțumiri sau doar așa. Fiecare buchet se leagă pentru momentul tău.</p>
+					</div>
+					<table class="occasion-table">
+						<thead>
+							<tr><th>Ocazie</th><th>Ce legăm</th><th>Buchete</th></tr>
+						</thead>
+						<tbody>
+							for _, c := range data.Categories {
+								<tr>
+									<td class="occasion-name"><a href={ "/catalog?cat=" + c.Slug }>{ c.Name }</a></td>
+									<td class="occasion-desc">{ c.Description }</td>
+									<td class="occasion-count">{ fmt.Sprintf("%02d", c.Count) }</td>
+								</tr>
+							}
+							if len(data.Categories) == 0 {
+								<tr><td colspan="3" class="occasion-desc">Catalogul se pregătește.</td></tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</section>
+
+			<section class="bouquets-band wrap" id="buchete" aria-labelledby="bouquets-title">
+				<div class="bouquets-head">
+					<h2 id="bouquets-title">Buchete de sezon</h2>
+					<p>Alese din atelier, fiecare cu etichetă kraft și bilet tipărit.</p>
+				</div>
+				if len(data.Featured) <= 1 {
+					<div class="empty">
+						<h2>Niciun alt buchet încă</h2>
+						<p>Rulează comanda de seed pentru a adăuga mai multe buchete demo.</p>
+					</div>
+				} else {
+					<div class="bouquet-grid">
+						for i, p := range data.Featured {
+							if i > 0 {
+								@ProductCard(d, p)
+							}
+						}
+					</div>
+				}
+			</section>
+
+			<section class="note-band" id="etichete" aria-labelledby="notes-title">
+				<div class="wrap note-grid">
+					<div>
+						<h2 id="notes-title">Eticheta ta,<br/>legată de <em>buchet</em>.</h2>
+						<p>Fiecare buchet pleacă din atelier cu o etichetă de carton kraft. Scrii un nume sau câteva cuvinte în coș, iar noi le tipărim și le legăm de tulpină.</p>
+						<p class="bilet">„Pentru Ana, cu drag. La mulți ani!”</p>
+					</div>
+					<ol class="steps">
+						<li><span><b>Alegi buchetul</b> după ocazie și buget.</span></li>
+						<li><span><b>Scrii eticheta</b> pentru fiecare buchet din coș.</span></li>
+						<li><span><b>Stabilim ziua</b> și pregătim livrarea.</span></li>
+						<li><span><b>Urmărești comanda</b>, de la atelier până la ușă.</span></li>
+					</ol>
+				</div>
+			</section>
+		</main>
+	}
+}

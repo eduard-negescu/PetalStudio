@@ -1,0 +1,181 @@
+package views
+
+import (
+	"fmt"
+
+	"petalstudio/internal/models"
+)
+
+// CartCount renders the header cart badge. Add-to-cart responses swap this
+// element back into the header via HTMX.
+templ CartCount(count int64) {
+	<b id="cart-count">{ fmt.Sprint(count) }</b>
+}
+
+// StatusBadge renders an order status chip.
+templ StatusBadge(s models.OrderStatus) {
+	<span class={ "status " + string(s) }>{ models.OrderStatusLabel(s) }</span>
+}
+
+// PaymentBadge renders a payment status chip.
+templ PaymentBadge(s models.PaymentStatus) {
+	if s == models.PaymentPaid {
+		<span class="stamp paid">Plătit</span>
+	} else {
+		<span class="stamp out">Neplătit</span>
+	}
+}
+
+// ProductCard is one bouquet card in the shop grid.
+templ ProductCard(d PageData, p models.Product) {
+	<article class="bouquet-card">
+		<div class="head">
+			<span>Buchet de sezon</span>
+			if p.Stock > 0 {
+				<span class="stamp">în stoc</span>
+			} else {
+				<span class="stamp out">epuizat</span>
+			}
+		</div>
+		<figure class="ph">
+			if p.ImageURL != "" {
+				<img src={ p.ImageURL } alt={ p.Name } loading="lazy"/>
+			} else {
+				<div class="ph-placeholder">PetalStudio</div>
+			}
+			<span class="price-tag" aria-hidden="true">{ p.PriceRON() }</span>
+		</figure>
+		<div class="body">
+			<h3><a href={ "/produs/" + p.Slug }>{ p.Name }</a></h3>
+			if p.Category.Name != "" {
+				<p class="category">{ p.Category.Name }</p>
+			} else {
+				<p class="category">buchet de sezon</p>
+			}
+			<div class="data">
+				<span>Stoc</span><span>{ fmt.Sprintf("%d buchete", p.Stock) }</span>
+				<span>Livrare</span><span>24 h · București</span>
+			</div>
+			<div class="foot">
+				<span class="tag-included">Etichetă inclusă</span>
+				<form method="post" action="/cos/adauga" hx-post="/cos/adauga" hx-target="#cart-count" hx-swap="outerHTML">
+					<input type="hidden" name="_csrf" value={ d.CSRF }/>
+					<input type="hidden" name="product_id" value={ fmt.Sprint(p.ID) }/>
+					<input type="hidden" name="quantity" value="1"/>
+					<button type="submit" class="btn ghost small" disabled?={ p.Stock <= 0 } aria-label={ "Adaugă " + p.Name + " în coș" }>
+						Adaugă
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+					</button>
+				</form>
+			</div>
+		</div>
+	</article>
+}
+
+// CartContents is the cart body, swapped by HTMX after quantity or label
+// changes. It includes both the line list and the order summary.
+templ CartContents(d PageData, cart *models.Cart) {
+	<div id="cart-contents">
+		if cart.IsEmpty() {
+			<div class="empty">
+				<h2>Coșul e gol</h2>
+				<p>Nicio floare nu a fost încă adunată. Alege un buchet din catalog pentru a începe.</p>
+				<div class="actions">
+					<a class="btn" href="/catalog">Vezi buchetele</a>
+				</div>
+			</div>
+		} else {
+			<div class="cart-layout">
+				<div class="cart-lines">
+					for _, it := range cart.Items {
+						<div class="cart-line">
+							if it.Product.ImageURL != "" {
+								<img class="thumb" src={ it.Product.ImageURL } alt={ it.Product.Name }/>
+							} else {
+								<div class="thumb"></div>
+							}
+							<div class="line-main">
+								<div class="line-title"><a href={ "/produs/" + it.Product.Slug }>{ it.Product.Name }</a></div>
+								<div class="line-unit">{ it.Product.PriceRON() } / buchet</div>
+							</div>
+							<div class="qty-controls" aria-label={ "Cantitate pentru " + it.Product.Name }>
+								<form method="post" action="/cos/cantitate" hx-post="/cos/cantitate" hx-target="#cart-contents" hx-swap="outerHTML">
+									<input type="hidden" name="_csrf" value={ d.CSRF }/>
+									<input type="hidden" name="product_id" value={ fmt.Sprint(it.ProductID) }/>
+									<input type="hidden" name="quantity" value={ fmt.Sprint(it.Quantity - 1) }/>
+									<button type="submit" aria-label="Scade cantitatea">−</button>
+								</form>
+								<span class="qty-num">{ fmt.Sprint(it.Quantity) }</span>
+								<form method="post" action="/cos/cantitate" hx-post="/cos/cantitate" hx-target="#cart-contents" hx-swap="outerHTML">
+									<input type="hidden" name="_csrf" value={ d.CSRF }/>
+									<input type="hidden" name="product_id" value={ fmt.Sprint(it.ProductID) }/>
+									<input type="hidden" name="quantity" value={ fmt.Sprint(it.Quantity + 1) }/>
+									<button type="submit" aria-label="Crește cantitatea">+</button>
+								</form>
+							</div>
+							<div class="line-end">
+								<span class="line-total">{ models.FormatRON(it.SubtotalBani()) }</span>
+								<form method="post" action="/cos/sterge" hx-post="/cos/sterge" hx-target="#cart-contents" hx-swap="outerHTML">
+									<input type="hidden" name="_csrf" value={ d.CSRF }/>
+									<input type="hidden" name="product_id" value={ fmt.Sprint(it.ProductID) }/>
+									<button class="btn-link" type="submit">Șterge</button>
+								</form>
+							</div>
+								<form class="label-form" method="post" action="/cos/eticheta" hx-post="/cos/eticheta" hx-target="#cart-contents" hx-swap="outerHTML">
+									<input type="hidden" name="_csrf" value={ d.CSRF }/>
+									<input type="hidden" name="product_id" value={ fmt.Sprint(it.ProductID) }/>
+									<span class="label-kicker">Etichetă</span>
+									<input type="text" name="label" value={ it.Label } maxlength="60" placeholder="ex. Pentru Ana" aria-label={ "Etichetă pentru " + it.Product.Name }/>
+									<button class="btn ghost small" type="submit">Salvează</button>
+								</form>
+						</div>
+					}
+				</div>
+
+				<aside class="panel cart-summary" aria-label="Sumarul coșului">
+					<div class="panel-head">
+						<h2 class="panel-title">Coletul tău</h2>
+						<span class="tag-label">{ fmt.Sprintf("%d buchete", cart.Count()) }</span>
+					</div>
+					<div class="summary-row"><span class="k">Subtotal</span><span class="v">{ models.FormatRON(cart.SubtotalBani()) }</span></div>
+					<div class="summary-row"><span class="k">Livrare</span><span class="v">stabilită la checkout</span></div>
+					<div class="summary-total"><span class="t">Total</span><span class="v">{ models.FormatRON(cart.SubtotalBani()) }</span></div>
+					if d.LoggedIn() {
+						<p class="summary-note">Plata se face securizat prin Stripe Checkout.</p>
+					} else {
+						<p class="summary-note">Ai nevoie de cont pentru a finaliza comanda.</p>
+					}
+					<a class="btn wide" href="/checkout">Spre checkout
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+					</a>
+					<a class="btn ghost wide" href="/catalog" style="margin-top:10px">Continuă cumpărăturile</a>
+					<div class="bilet-included">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v10H4z"></path><path d="M8 7v10M16 7v10"></path></svg>
+						<span>Etichetă kraft personalizată pentru fiecare buchet. Biletul se scrie la checkout.</span>
+					</div>
+				</aside>
+			</div>
+		}
+	</div>
+}
+
+// CartUpdate is used by HTMX quantity/remove/label responses: it swaps the cart
+// body and updates the header badge out-of-band.
+templ CartUpdate(d PageData, cart *models.Cart) {
+	@CartContents(d, cart)
+	<b id="cart-count" hx-swap-oob="true">{ fmt.Sprint(cart.Count()) }</b>
+}
+
+// OrderTrack renders the vertical status timeline.
+templ OrderTrack(o *models.Order) {
+	<ol class="track">
+		for _, s := range OrderTrackSteps(o) {
+			<li class={ s.State }>
+				<span class="label">{ s.Label }</span>
+				if s.State == "current" {
+					<span class="state">acum</span>
+				}
+			</li>
+		}
+	</ol>
+}
