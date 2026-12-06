@@ -17,7 +17,7 @@ func (s *Server) home(w http.ResponseWriter, r *http.Request) {
 	if err := s.db.WithContext(r.Context()).
 		Preload("Category").
 		Where("is_active = ?", true).
-		Order("created_at DESC").
+		Order("id ASC").
 		Limit(4).
 		Find(&featured).Error; err != nil {
 		s.errorPage(w, r, http.StatusInternalServerError, "Eroare la încărcarea catalogului")
