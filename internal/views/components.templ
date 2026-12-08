@@ -54,10 +54,9 @@ templ ProductCard(d PageData, p models.Product) {
 			}
 			<div class="data">
 				<span>Stoc</span><span>{ fmt.Sprintf("%d buchete", p.Stock) }</span>
-				<span>Livrare</span><span>24 h · București</span>
+				<span>Livrare</span><span>24 h, București</span>
 			</div>
 			<div class="foot">
-				<span class="tag-included">Etichetă inclusă</span>
 				<form method="post" action="/cos/adauga" hx-post="/cos/adauga" hx-target="#cart-count" hx-swap="outerHTML">
 					<input type="hidden" name="_csrf" value={ d.CSRF }/>
 					<input type="hidden" name="product_id" value={ fmt.Sprint(p.ID) }/>

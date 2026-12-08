@@ -5,10 +5,6 @@ import "fmt"
 templ CatalogPage(d PageData, data CatalogData) {
 	@Layout(d) {
 		<main id="main" class="page wrap">
-			<div class="sheet-meta">
-				<span class="inst">Atelierul PetalStudio · Catalog · Buchete de sezon</span>
-				<span class="meta-tag">{ fmt.Sprintf("%02d buchete", len(data.Products)) }</span>
-			</div>
 			<div class="page-head">
 				<h1>Buchete de sezon</h1>
 				<p>Alege după ocazie, buget și anotimp. Fiecare buchet e legat manual în atelier.</p>
@@ -55,10 +51,10 @@ templ CatalogPage(d PageData, data CatalogData) {
 				<span class="tag-label">
 					{ fmt.Sprintf("%d buchete", len(data.Products)) }
 					if data.Selected != "" {
-						<span> · { CategoryName(data.Categories, data.Selected) }</span>
+						<span>, { CategoryName(data.Categories, data.Selected) }</span>
 					}
 					if data.Search != "" {
-						<span> · „{ data.Search }”</span>
+						<span>, „{ data.Search }”</span>
 					}
 				</span>
 				if data.Min != "" || data.Max != "" {

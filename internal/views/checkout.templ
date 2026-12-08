@@ -9,10 +9,6 @@ import (
 templ CheckoutPage(d PageData, data CheckoutData) {
 	@Layout(d) {
 		<main id="main" class="page wrap">
-			<div class="sheet-meta">
-				<span class="inst">Atelierul PetalStudio · Checkout · Livrare, etichete și bilet</span>
-				<span class="meta-tag">Stripe Checkout · mod test</span>
-			</div>
 			<div class="page-head">
 				<h1>Livrare, etichete și bilet</h1>
 				<p>Stabilim ziua, confirmăm etichetele fiecărui buchet, scriem biletul, apoi plata se face securizat prin Stripe.</p>
@@ -87,7 +83,7 @@ templ CheckoutPage(d PageData, data CheckoutData) {
 						</button>
 						<p class="pay-note">
 							<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3"></path><rect x="5" y="11" width="14" height="9"></rect></svg>
-							Plată securizată Stripe · nu stocăm date de card
+							Plată securizată Stripe, nu stocăm date de card
 						</p>
 					</div>
 				</form>

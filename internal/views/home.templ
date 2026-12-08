@@ -19,10 +19,6 @@ templ HomePage(d PageData, data HomeData) {
 		<main id="main">
 			{{ hero := FirstProduct(data.Featured) }}
 			<section class="sheet wrap" aria-labelledby="bouquet-title">
-				<div class="sheet-meta">
-					<span class="inst">Atelierul PetalStudio · Buchete de sezon · MMXXVI</span>
-					<span class="meta-tag">Buchetul zilei</span>
-				</div>
 				<div class="hero-grid">
 					<figure class="hero-frame">
 						<div class="hero-photo">
@@ -34,7 +30,7 @@ templ HomePage(d PageData, data HomeData) {
 						</div>
 						if hero != nil {
 							<span class="hero-tag" aria-hidden="true">
-								<span class="tag-kicker">Etichetă · legat manual</span>
+								<span class="tag-kicker">Etichetă legată manual</span>
 								<span class="tag-name">{ hero.Name }</span>
 								<span class="tag-price">{ hero.PriceRON() }</span>
 								<span class="tag-note">disponibil azi</span>
@@ -44,7 +40,7 @@ templ HomePage(d PageData, data HomeData) {
 					<div class="hero-record">
 						if hero != nil {
 							<h1 class="hero-title" id="bouquet-title">{ hero.Name }</h1>
-							<p class="hero-sub">{ hero.Category.Name } · buchet legat manual</p>
+							<p class="hero-sub">{ hero.Category.Name }, buchet legat manual</p>
 							<p class="hero-copy">{ hero.Description }</p>
 							<dl class="facts">
 								<div class="fact"><dt>Atelier</dt><dd>PetalStudio, București</dd></div>
@@ -69,7 +65,7 @@ templ HomePage(d PageData, data HomeData) {
 							</a>
 						} else {
 							<h1 class="hero-title" id="bouquet-title">PetalStudio</h1>
-							<p class="hero-sub">florărie · atelier</p>
+							<p class="hero-sub">florărie și atelier</p>
 							<p class="hero-copy">Buchete de sezon legate manual, cu etichetă personalizată și livrare la ușă. Catalogul se pregătește.</p>
 							<div class="buy-row"><a class="btn" href="/catalog">Vezi buchetele</a></div>
 						}
@@ -92,7 +88,7 @@ templ HomePage(d PageData, data HomeData) {
 								<tr>
 									<td class="occasion-name"><a href={ "/catalog?cat=" + c.Slug }>{ c.Name }</a></td>
 									<td class="occasion-desc">{ c.Description }</td>
-									<td class="occasion-count">{ fmt.Sprintf("%02d", c.Count) }</td>
+									<td class="occasion-count">{ fmt.Sprint(c.Count) }</td>
 								</tr>
 							}
 							if len(data.Categories) == 0 {

@@ -29,7 +29,7 @@ templ OrderDetail(d PageData, o *models.Order) {
 			</ul>
 			<div class="summary-total"><span class="t">Total</span><span class="v">{ o.TotalRON() }</span></div>
 			<dl class="facts" style="margin-top:0">
-				<div class="fact"><dt>Destinatar</dt><dd>{ o.RecipientName } · { o.RecipientPhone }</dd></div>
+				<div class="fact"><dt>Destinatar</dt><dd>{ o.RecipientName }, { o.RecipientPhone }</dd></div>
 				<div class="fact"><dt>Adresă</dt><dd>{ o.DeliveryAddress }, { o.DeliveryCity }</dd></div>
 				<div class="fact"><dt>Livrare</dt><dd>{ DateRO(o.DeliveryDate) }</dd></div>
 				if o.CardMessage != "" {
@@ -59,17 +59,13 @@ templ OrderDetail(d PageData, o *models.Order) {
 templ OrderSuccessPage(d PageData, data OrderData) {
 	@Layout(d) {
 		<main id="main" class="page wrap">
-			<div class="sheet-meta">
-				<span class="inst">Atelierul PetalStudio · Comandă înregistrată</span>
-				<span class="meta-tag">{ data.Order.OrderNumber }</span>
-			</div>
 			<div class="page-head">
 				<h1>Mulțumim, { data.Order.User.FullName }</h1>
 				<p>Am primit comanda împreună cu etichetele. Starea se actualizează în timp real pe această pagină.</p>
 			</div>
 			<div class="order-banner">
 				<div>
-					<span class="num">{ data.Order.OrderNumber } · { DateTimeRO(data.Order.CreatedAt) }</span>
+					<span class="num">{ data.Order.OrderNumber }, { DateTimeRO(data.Order.CreatedAt) }</span>
 					<h2 class="headline">Comanda a fost înregistrată</h2>
 				</div>
 				<div class="actions">
@@ -96,10 +92,6 @@ templ OrderSuccessPage(d PageData, data OrderData) {
 templ OrderPage(d PageData, data OrderData) {
 	@Layout(d) {
 		<main id="main" class="page wrap">
-			<div class="sheet-meta">
-				<span class="inst">Atelierul PetalStudio · Urmărire comandă</span>
-				<span class="meta-tag">{ data.Order.OrderNumber }</span>
-			</div>
 			<div class="page-head">
 				<h1>{ data.Order.OrderNumber }</h1>
 				<p>Starea se actualizează live, direct din atelier.</p>
@@ -119,16 +111,12 @@ templ OrderPage(d PageData, data OrderData) {
 templ AccountPage(d PageData, data AccountData) {
 	@Layout(d) {
 		<main id="main" class="page wrap">
-			<div class="sheet-meta">
-				<span class="inst">Atelierul PetalStudio · Cont · Client</span>
-				<span class="meta-tag">{ d.User.Email }</span>
-			</div>
 			<div class="page-head">
 				<h1>Bună, { d.User.FullName }</h1>
 				<p>Comenzile tale, cu etichetele fiecărui buchet și starea coletului.</p>
 			</div>
 			<div class="profile-bar">
-				<span class="who">Autentificat ca <b>{ d.User.FullName }</b> · { d.User.Email }</span>
+				<span class="who">Autentificat ca <b>{ d.User.FullName }</b>, { d.User.Email }</span>
 				<div class="actions">
 					<a class="btn ghost small" href="/cont/comenzi">Comenzile mele</a>
 					<a class="btn ghost small" href="/catalog">Catalog</a>
@@ -155,10 +143,6 @@ templ AccountPage(d PageData, data AccountData) {
 templ OrdersPage(d PageData, data AccountData) {
 	@Layout(d) {
 		<main id="main" class="page wrap">
-			<div class="sheet-meta">
-				<span class="inst">Atelierul PetalStudio · Cont · Istoric comenzi</span>
-				<span class="meta-tag">{ fmt.Sprintf("%d comenzi", len(data.Orders)) }</span>
-			</div>
 			<div class="page-head">
 				<h1>Comenzile mele</h1>
 				<p>Toate coletele tale, cu starea lor curentă.</p>

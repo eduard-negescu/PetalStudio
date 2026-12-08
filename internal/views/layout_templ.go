@@ -42,7 +42,7 @@ func Layout(d PageData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><meta name=\"description\" content=\"PetalStudio, florărie editorială. Buchete de sezon legate manual, cu etichetă personalizată și bilet tipărit.\"><meta name=\"theme-color\" content=\"#efe9db\"><meta name=\"csrf-token\" content=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</title><meta name=\"description\" content=\"PetalStudio, florărie editorială. Buchete de sezon legate manual, cu etichetă personalizată și bilet tipărit.\"><meta name=\"theme-color\" content=\"#f7f6f3\"><meta name=\"csrf-token\" content=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -68,7 +68,7 @@ func Layout(d PageData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\"><meta property=\"og:description\" content=\"Buchete de sezon legate manual, cu livrare, etichetă personalizată și bilet tipărit.\"><meta property=\"og:type\" content=\"website\"><link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/favicon.svg\"><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin><link href=\"https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Courier+Prime:wght@400;700&display=swap\" rel=\"stylesheet\"><link rel=\"stylesheet\" href=\"/static/style.css\"><script src=\"/static/htmx.min.js\" defer></script></head><body hx-headers=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, "\"><meta property=\"og:description\" content=\"Buchete de sezon legate manual, cu livrare, etichetă personalizată și bilet tipărit.\"><meta property=\"og:type\" content=\"website\"><link rel=\"icon\" type=\"image/svg+xml\" href=\"/static/favicon.svg\"><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin><link href=\"https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Courier+Prime:wght@400;700&display=swap\" rel=\"stylesheet\"><link rel=\"stylesheet\" href=\"/static/style.css\"><script src=\"/static/htmx.min.js\" defer></script></head><body hx-headers=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -81,7 +81,7 @@ func Layout(d PageData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"><a class=\"skip\" href=\"#main\">Sari la conținut</a><header class=\"site-head\"><div class=\"wrap arch\"><a class=\"wordmark\" href=\"/\" aria-label=\"PetalStudio, pagina principală\"><b>PetalStudio</b> <span>florărie · atelier</span></a><nav class=\"arch-nav\" aria-label=\"Catalog\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "\"><a class=\"skip\" href=\"#main\">Sari la conținut</a><header class=\"site-head\"><div class=\"wrap arch\"><a class=\"wordmark\" href=\"/\" aria-label=\"PetalStudio, pagina principală\"><b>PetalStudio</b> <span>florărie</span></a><nav class=\"arch-nav\" aria-label=\"Catalog\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -155,25 +155,25 @@ func Layout(d PageData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</b></a> <details class=\"menu\"><summary aria-label=\"Deschide meniul\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16M4 12h16M4 17h16\"></path></svg></summary><nav class=\"menu-panel\" aria-label=\"Meniul site-ului\"><a href=\"/catalog\">Catalog</a> <a href=\"/catalog?occ=aniversari\">Aniversări</a> <a href=\"/catalog?occ=nunti\">Nunți</a> <a href=\"/catalog?occ=multumiri\">Mulțumiri</a> <a href=\"/catalog?occ=dragoste\">Dragoste</a> <a href=\"/#etichete\">Etichete personalizate</a><div class=\"menu-sep\"></div><a href=\"/cos\">Coș · ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</b></a> <details class=\"menu\"><summary aria-label=\"Deschide meniul\"><svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16M4 12h16M4 17h16\"></path></svg></summary><nav class=\"menu-panel\" aria-label=\"Meniul site-ului\"><a href=\"/catalog\">Catalog</a> <a href=\"/catalog?occ=aniversari\">Aniversări</a> <a href=\"/catalog?occ=nunti\">Nunți</a> <a href=\"/catalog?occ=multumiri\">Mulțumiri</a> <a href=\"/catalog?occ=dragoste\">Dragoste</a> <a href=\"/#etichete\">Etichete personalizate</a><div class=\"menu-sep\"></div><a href=\"/cos\">Coș (")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var9 string
 		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(fmt.Sprint(d.CartCount))
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/layout.templ`, Line: 64, Col: 56}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/views/layout.templ`, Line: 64, Col: 54}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</a> ")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, ")</a> ")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if d.IsAdmin() {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<a href=\"/admin\">Atelier · administrare</a> ")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "<a href=\"/admin\">Administrare</a> ")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -229,7 +229,7 @@ func Layout(d PageData) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<footer class=\"site-foot\"><div class=\"wrap foot-grid\"><div class=\"foot-brand\"><b>PetalStudio</b> <span>florărie · atelier</span><p>O florărie editorială. Buchete de sezon legate manual, cu etichetă personalizată, bilet tipărit și livrare la ușă.</p></div><nav class=\"foot-links\" aria-label=\"Navigare subsol\"><a href=\"/catalog\">Catalog</a> <a href=\"/catalog?occ=aniversari\">Aniversări</a> <a href=\"/catalog?occ=nunti\">Nunți</a> <a href=\"/catalog?occ=multumiri\">Mulțumiri</a> <a href=\"/cont/login\">Cont</a> <a href=\"/#etichete\">Etichete</a></nav><div class=\"foot-meta\"><span>București · Str. Atelierului 12</span> <span>Deschis 9–20 · livrare în 24 h</span> <span>comenzi@petalstudio.ro</span> <span class=\"demo\">Demo · date și prețuri sintetice</span></div></div><div class=\"wrap foot-rule\"><span>© 2026 PetalStudio</span> <span>Buchete legate manual, etichetate cu grijă.</span></div></footer></body></html>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 22, "<footer class=\"site-foot\"><div class=\"wrap foot-grid\"><div class=\"foot-brand\"><b>PetalStudio</b> <span>florărie</span><p>O florărie editorială. Buchete de sezon legate manual, cu etichetă personalizată, bilet tipărit și livrare la ușă.</p></div><nav class=\"foot-links\" aria-label=\"Navigare subsol\"><a href=\"/catalog\">Catalog</a> <a href=\"/catalog?occ=aniversari\">Aniversări</a> <a href=\"/catalog?occ=nunti\">Nunți</a> <a href=\"/catalog?occ=multumiri\">Mulțumiri</a> <a href=\"/cont/login\">Cont</a> <a href=\"/#etichete\">Etichete</a></nav><div class=\"foot-meta\"><span>București, Str. Atelierului 12</span> <span>Deschis 9–20, livrare în 24 h</span> <span>comenzi@petalstudio.ro</span> <span class=\"demo\">Demo: date și prețuri sintetice</span></div></div><div class=\"wrap foot-rule\"><span>© 2026 PetalStudio</span> <span>Buchete legate manual, etichetate cu grijă.</span></div></footer></body></html>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

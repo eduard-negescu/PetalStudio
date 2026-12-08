@@ -38,7 +38,7 @@ func CartPage(d PageData, data CartPageData) templ.Component {
 				}()
 			}
 			ctx = templ.InitializeContext(ctx)
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<main id=\"main\" class=\"page wrap\"><div class=\"sheet-meta\"><span class=\"inst\">Atelierul PetalStudio · Coș · Buchete de sezon</span> <span class=\"meta-tag\">Etichete personalizate</span></div><div class=\"page-head\"><h1>Coșul tău</h1><p>Verifică buchetele, scrie etichetele și stabilim împreună livrarea.</p></div>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<main id=\"main\" class=\"page wrap\"><div class=\"page-head\"><h1>Coșul tău</h1><p>Verifică buchetele, scrie etichetele și stabilim împreună livrarea.</p></div>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

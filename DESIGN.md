@@ -2,24 +2,24 @@
 name: PetalStudio — Paper & Twine
 description: A warm paper-and-kraft florist storefront for hand-tied bouquets with custom labels.
 colors:
-  paper: "#efe9db"
-  paper-shade: "#e7dfcd"
-  card-paper: "#f6f1e5"
+  paper: "#f7f6f3"
+  paper-shade: "#efeeea"
+  card-paper: "#fdfcfa"
   ink: "#2b2b26"
   ink-soft: "#545246"
   moss: "#4a5a3a"
   moss-deep: "#37432b"
   tag-ochre: "#7a5a2e"
   faded-rose: "#8f7263"
-  rule: "#cfc5ad"
-  rule-strong: "#b7ac93"
+  rule: "#dcdad3"
+  rule-strong: "#c3c1b8"
   kraft: "#d9cba8"
   danger: "#8a3b2e"
 typography:
   display:
     fontFamily: "Source Serif 4, Georgia, serif"
     fontSize: "clamp(2.4rem, 5.2vw, 4.6rem)"
-    fontWeight: 400
+    fontWeight: 600
     lineHeight: 0.96
     letterSpacing: "-0.01em"
   headline:
@@ -128,13 +128,13 @@ A paper-and-kraft palette pulled from a florist's counter: warm cream, faded fol
 - **Chalk Rose** (#8f7263): a quiet accent for occasional metadata and the quiet note; sparing, never a background.
 
 ### Neutral
-- **Paper** (#efe9db): the page ground.
-- **Paper Shade** (#e7dfcd): alternating section bands.
-- **Card Paper** (#f6f1e5): cards, panels, inputs and photo mats.
+- **Paper** (#f7f6f3): the page ground.
+- **Paper Shade** (#efeeea): alternating section bands.
+- **Card Paper** (#fdfcfa): cards, panels, inputs and photo mats.
 - **Ink** (#2b2b26): primary text, headings, tag text.
 - **Ink Soft** (#545246): secondary body, labels, nav resting state.
-- **Hairline Rule** (#cfc5ad): 1px rules, dashed card dividers, table borders.
-- **Rule Strong** (#b7ac93): tag borders, control borders on hover, scrollbar.
+- **Hairline Rule** (#dcdad3): 1px rules, dashed card dividers, table borders.
+- **Rule Strong** (#c3c1b8): tag borders, control borders on hover, scrollbar.
 - **Danger** (#8a3b2e): destructive actions and payment warnings, outlined rather than filled.
 
 ### Named Rules
@@ -153,10 +153,10 @@ A paper-and-kraft palette pulled from a florist's counter: warm cream, faded fol
 **Character:** A working florist's serif — slightly dry, optical, comfortable at reading size — paired with a typewriter mono for anything that belongs on a tag. The pairing says "shop counter" without costume: the serif does the writing, the mono does the labelling.
 
 ### Hierarchy
-- **Display** (400, `clamp(2.4rem, 5.2vw, 4.6rem)`, 0.96): the bouquet name on the hero, set in italic serif. One per page.
+- **Display** (600, `clamp(2.4rem, 5.2vw, 4.6rem)`, 0.96): the bouquet name on the hero, set in serif at weight 600. One per page.
 - **Headline** (600, `clamp(1.7rem, 3.2vw, 2.6rem)`, 1.04): section titles ("Alege după ocazie", "Buchete de sezon").
 - **Title** (600, `1.18rem`, 1.2): panel titles and table emphasis.
-- **Card title** (400 italic, `1.42rem`, 1.05): bouquet names on cards.
+- **Card title** (600, `1.42rem`, 1.05): bouquet names on cards.
 - **Body** (400, `18px`, 1.62, max ~46ch in columns): editorial copy and descriptions.
 - **Label** (400/700, `0.72rem`, tracking `0.1–0.16em`, uppercase): tags, prices, dates, stock stamps, table headers, metadata.
 - **UI small** (`0.875rem`) and **UI base** (`1rem`): dense admin tables, helper text and form hints, always at or above the 11px legibility floor.
@@ -236,7 +236,7 @@ Inputs are card-paper fields with a hairline border and square corners; focus is
 - **Don't** use herbarium, archive, Latin-binomial or accession-number language; the subject is a bouquet, not a specimen.
 - **Don't** round cards into pills or use large radii; the counter is square.
 - **Don't** apply gradients, glass, glow, coloured text or hard offset shadows; depth is paper and tag, not chrome.
-- **Don't** use Courier for prose or headlines; keep italic serif for bouquet names and true editorial accents.
+- **Don't** use Courier for prose or headlines; set bouquet names in serif weight, never italic.
 - **Don't** introduce a second saturated fill colour; moss is the only solid action tone, with ochre and kraft kept to ink and labels.
 - **Don't** let a tag, twine or price chip decorate a standard hero-and-card-grid layout; the tag is a real product detail.
 

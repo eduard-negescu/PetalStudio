@@ -5,10 +5,6 @@ import "fmt"
 templ ProductPage(d PageData, data ProductData) {
 	@Layout(d) {
 		<main id="main" class="sheet wrap">
-			<div class="sheet-meta">
-				<span class="inst">Atelierul PetalStudio · Buchet de sezon</span>
-				<span class="meta-tag">Etichetă personalizabilă</span>
-			</div>
 			<div class="hero-grid">
 				<figure class="hero-frame">
 					<div class="hero-photo">
@@ -19,7 +15,7 @@ templ ProductPage(d PageData, data ProductData) {
 						}
 					</div>
 					<span class="hero-tag" aria-hidden="true">
-						<span class="tag-kicker">Etichetă · legat manual</span>
+						<span class="tag-kicker">Etichetă legată manual</span>
 						<span class="tag-name">{ data.Product.Name }</span>
 						<span class="tag-price">{ data.Product.PriceRON() }</span>
 						if data.Product.Category.Name != "" {
@@ -30,7 +26,7 @@ templ ProductPage(d PageData, data ProductData) {
 				<div class="hero-record">
 					<h1 class="hero-title">{ data.Product.Name }</h1>
 					if data.Product.Category.Name != "" {
-						<p class="hero-sub">{ data.Product.Category.Name } · buchet legat manual</p>
+						<p class="hero-sub">{ data.Product.Category.Name }, buchet legat manual</p>
 					}
 					<p class="hero-copy">{ data.Product.Description }</p>
 					<dl class="facts">

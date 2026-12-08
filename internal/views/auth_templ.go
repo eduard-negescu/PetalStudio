@@ -26,7 +26,7 @@ func AuthAside() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<aside class=\"auth-aside\" aria-label=\"Despre contul PetalStudio\"><p class=\"big\">Un cont,<br>un buchet mai aproape.</p><p>Cu un cont ții la un loc comenzile, urmărești coletul live și păstrezi etichetele și biletele scrise la fiecare ocazie.</p><ul><li><span>I</span><span><b>Istoric comenzi</b> — fiecare comandă, cu data și starea ei.</span></li><li><span>II</span><span><b>Urmărire live</b> — de la seră până la ușă.</span></li><li><span>III</span><span><b>Etichete și bilete</b> — scrise o dată, păstrate la un loc.</span></li></ul></aside>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<aside class=\"auth-aside\" aria-label=\"Despre contul PetalStudio\"><p class=\"big\">Un cont,<br>un buchet mai aproape.</p><p>Cu un cont ții la un loc comenzile, urmărești coletul live și păstrezi etichetele și biletele scrise la fiecare ocazie.</p><ul><li><b>Istoric comenzi</b>: fiecare comandă, cu data și starea ei.</li><li><b>Urmărire live</b>: de la seră până la ușă.</li><li><b>Etichete și bilete</b>: scrise o dată, păstrate la un loc.</li></ul></aside>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

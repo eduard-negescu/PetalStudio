@@ -22,7 +22,7 @@ templ AdminDashboardPage(d PageData, data AdminDashboardData) {
 			<div class="admin-main">
 				<div class="admin-head">
 					<h1>Dashboard</h1>
-					<span class="tag-label">Atelier · actualizat live</span>
+					<span class="tag-label">Actualizat live</span>
 				</div>
 				<div class="stats">
 					<div class="stat"><div class="k">Comenzi</div><div class="v">{ fmt.Sprint(data.Stats.Orders) }</div></div>
@@ -183,7 +183,7 @@ templ AdminProductFormPage(d PageData, data AdminProductFormData) {
 							<div class="field">
 								<label for="cat">Ocazie</label>
 								<select id="cat" name="category_id">
-									<option value="0">— fără ocazie —</option>
+									<option value="0">Fără ocazie</option>
 									for _, c := range data.Categories {
 										<option value={ fmt.Sprint(c.ID) } selected?={ c.ID == p.CategoryID }>{ c.Name }</option>
 									}
@@ -369,8 +369,8 @@ templ AdminOrderPage(d PageData, data AdminOrderData) {
 							<a class="tag-label" href={ "/comanda/" + data.Order.OrderNumber }>Vezi ca client →</a>
 						</div>
 						<dl class="facts" style="margin-top:0">
-							<div class="fact"><dt>Client</dt><dd>{ data.Order.User.FullName } · { data.Order.User.Email }</dd></div>
-							<div class="fact"><dt>Destinatar</dt><dd>{ data.Order.RecipientName } · { data.Order.RecipientPhone }</dd></div>
+							<div class="fact"><dt>Client</dt><dd>{ data.Order.User.FullName }, { data.Order.User.Email }</dd></div>
+							<div class="fact"><dt>Destinatar</dt><dd>{ data.Order.RecipientName }, { data.Order.RecipientPhone }</dd></div>
 							<div class="fact"><dt>Adresă</dt><dd>{ data.Order.DeliveryAddress }, { data.Order.DeliveryCity }</dd></div>
 							<div class="fact"><dt>Livrare</dt><dd>{ DateRO(data.Order.DeliveryDate) }</dd></div>
 							if data.Order.CardMessage != "" {
@@ -433,10 +433,6 @@ templ AdminOrderPage(d PageData, data AdminOrderData) {
 templ ErrorPage(d PageData, data ErrorData) {
 	@Layout(d) {
 		<main id="main" class="page wrap">
-			<div class="sheet-meta">
-				<span class="inst">Atelierul PetalStudio · Eroare</span>
-				<span class="meta-tag">{ fmt.Sprintf("Cod %d", data.Code) }</span>
-			</div>
 			<div class="empty">
 				<h2>{ data.Message }</h2>
 				<p>Pagina căutată nu există în atelier. Poți reveni la buchete sau la pagina principală.</p>
