@@ -2,7 +2,7 @@
 
 Florărie online, în limba română — aplicație universitară construită cu **Go 1.27 + chi**, **templ + HTMX**, **Tailwind-like CSS** propriu, **GORM + PostgreSQL 16**, sesiuni server-side, **GitHub OAuth**, **Stripe Checkout** (mod test) și **WebSockets**.
 
-Design-ul urmează sistemul „Paper & Twine” din `DESIGN.md`: hârtie caldă, etichete kraft, serif editorial și mono pentru date.
+Design-ul urmează sistemul „Paper & Twine”: hârtie caldă, etichete kraft, serif editorial și mono pentru date.
 
 ## Ce include backend-ul
 

@@ -39,7 +39,7 @@ pnpm-debug.log*
 
 # ── AI assistants, prompts & generated review artifacts ────────────
 # (tooling local; documentația proiectului rămâne versionată:
-#  README.md, PLAN.md, PRODUCT.md, DESIGN.md)
+#  README.md)
 .claude/
 .opencode/
 .impeccable/
