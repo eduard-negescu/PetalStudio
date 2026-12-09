@@ -23,8 +23,8 @@ type User struct {
 	FullName      string `gorm:"size:255"`
 	Phone         string `gorm:"size:40"`
 	Role          Role   `gorm:"type:varchar(20);not null;default:client"`
-	OAuthProvider string `gorm:"size:40"`
-	OAuthID       string `gorm:"size:255;index"`
+	OAuthProvider string `gorm:"column:oauth_provider;size:40"`
+	OAuthID       string `gorm:"column:oauth_id;size:255;index"`
 
 	CreatedAt time.Time
 	UpdatedAt time.Time
